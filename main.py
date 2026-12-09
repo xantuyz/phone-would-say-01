@@ -49,6 +49,15 @@ def main() -> int:
         os.write(fd, data)
     finally:
         os.close(fd)
+
+    # Read-back verification: confirm what landed on disk is byte-for-byte
+    # the intended entry (text + trailing newline). A failed or truncated
+    # write must fail loudly instead of silently shipping a broken entry.
+    with open(path, "rb") as f:
+        written = f.read()
+    if written != data:
+        print("entry.txt read-back mismatch", file=sys.stderr)
+        return 1
     return 0
 
 
